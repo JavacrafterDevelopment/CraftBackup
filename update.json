@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "channels": {
+    "beta": {
+      "version": "0.0.1",
+      "published": "2026-11-28T10:34:42Z",
+      "notes": "**Full Changelog**: https://github.com/JavacrafterDevelopment/CraftBackup/commits/v0.0.1",
+      "page": "https://github.com/JavacrafterDevelopment/CraftBackup/releases/tag/v0.0.1",
+      "package": {
+        "url": "https://github.com/JavacrafterDevelopment/CraftBackup/releases/download/v0.0.1/CraftBackup-windows-x64.zip",
+        "size": 3733561,
+        "sha256": "7d97c41bcd3f9a196cb81bfea20044b4372e4d9cf00a1e203543b59f42ab740a"
+      },
+      "exe": "CraftBackup.exe",
+      "files": [
+        {
+          "path": "CraftBackup.exe",
+          "size": 7766528,
+          "sha256": "59402f8a8e1b575e8607a8f5ee513550ee51559f7e56d69e29a178b59648a16d"
+        }
+      ]
+    },
+    "stable": {
+      "version": "0.0.1",
+      "published": "2026-11-28T10:34:42Z",
+      "notes": "**Full Changelog**: https://github.com/JavacrafterDevelopment/CraftBackup/commits/v0.0.1",
+      "page": "https://github.com/JavacrafterDevelopment/CraftBackup/releases/tag/v0.0.1",
+      "package": {
+        "url": "https://github.com/JavacrafterDevelopment/CraftBackup/releases/download/v0.0.1/CraftBackup-windows-x64.zip",
+        "size": 3733561,
+        "sha256": "7d97c41bcd3f9a196cb81bfea20044b4372e4d9cf00a1e203543b59f42ab740a"
+      },
+      "exe": "CraftBackup.exe",
+      "files": [
+        {
+          "path": "CraftBackup.exe",
+          "size": 7766528,
+          "sha256": "59402f8a8e1b575e8607a8f5ee513550ee51559f7e56d69e29a178b59648a16d"
+        }
+      ]
+    }
+  }
+}

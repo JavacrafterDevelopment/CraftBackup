@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "channels": {
+    "beta": {
+      "version": "0.0.1",
+      "published": "2026-11-28T10:34:42Z",
+      "notes": "**Full Changelog**: https://github.com/JavacrafterDevelopment/CraftBackup/commits/v0.0.1",
+      "page": "https://github.com/JavacrafterDevelopment/CraftBackup/releases/tag/v0.0.1",
+      "package": {
+        "url": "https://github.com/JavacrafterDevelopment/CraftBackup/releases/download/v0.0.1/CraftBackup-macos.zip",
+        "size": 5105402,
+        "sha256": "add0c620563ddded5086b86fa46147d37f912e4f35b2680fa5ea0d7d85210137"
+      },
+      "exe": "CraftBackup.app/Contents/MacOS/CraftBackup",
+      "files": [
+        {
+          "path": "CraftBackup.app/Contents/Info.plist",
+          "size": 927,
+          "sha256": "009b04cf818270908f774e58e0330b0774779248f2fbf7dd5db0caf7e40cffe6"
+        },
+        {
+          "path": "CraftBackup.app/Contents/MacOS/CraftBackup",
+          "size": 10062976,
+          "sha256": "0ca675cd26bfb33e1f70ff353669d8b04bb6bfb2ddce7466557fa41ac63f72c4"
+        },
+        {
+          "path": "CraftBackup.app/Contents/Resources/craftbackup.icns",
+          "size": 86087,
+          "sha256": "cc7574a985f36fe3545547a6470c9f9bcf50d762049f9b2ca49a25bf6893fe00"
+        },
+        {
+          "path": "CraftBackup.app/Contents/_CodeSignature/CodeResources",
+          "size": 2454,
+          "sha256": "2067df2def12d0687c004c4605a6bafbfc83c5d1e4ba99d194b5361de7dacf07"
+        }
+      ]
+    },
+    "stable": {
+      "version": "0.0.1",
+      "published": "2026-11-28T10:34:42Z",
+      "notes": "**Full Changelog**: https://github.com/JavacrafterDevelopment/CraftBackup/commits/v0.0.1",
+      "page": "https://github.com/JavacrafterDevelopment/CraftBackup/releases/tag/v0.0.1",
+      "package": {
+        "url": "https://github.com/JavacrafterDevelopment/CraftBackup/releases/download/v0.0.1/CraftBackup-macos.zip",
+        "size": 5105402,
+        "sha256": "add0c620563ddded5086b86fa46147d37f912e4f35b2680fa5ea0d7d85210137"
+      },
+      "exe": "CraftBackup.app/Contents/MacOS/CraftBackup",
+      "files": [
+        {
+          "path": "CraftBackup.app/Contents/Info.plist",
+          "size": 927,
+          "sha256": "009b04cf818270908f774e58e0330b0774779248f2fbf7dd5db0caf7e40cffe6"
+        },
+        {
+          "path": "CraftBackup.app/Contents/MacOS/CraftBackup",
+          "size": 10062976,
+          "sha256": "0ca675cd26bfb33e1f70ff353669d8b04bb6bfb2ddce7466557fa41ac63f72c4"
+        },
+        {
+          "path": "CraftBackup.app/Contents/Resources/craftbackup.icns",
+          "size": 86087,
+          "sha256": "cc7574a985f36fe3545547a6470c9f9bcf50d762049f9b2ca49a25bf6893fe00"
+        },
+        {
+          "path": "CraftBackup.app/Contents/_CodeSignature/CodeResources",
+          "size": 2454,
+          "sha256": "2067df2def12d0687c004c4605a6bafbfc83c5d1e4ba99d194b5361de7dacf07"
+        }
+      ]
+    }
+  }
+}
