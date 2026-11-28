@@ -1,0 +1,4 @@
+# MSVC: link the C runtime statically so CraftBackup.exe runs on a bare Windows
+# install without requiring the Visual C++ redistributable.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

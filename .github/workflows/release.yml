@@ -1,0 +1,196 @@
+# Automatically builds Windows (x64) and Apple Silicon macOS (arm64) packages
+# and publishes a GitHub Release whenever a new Cargo.toml version lands on
+# main or a matching v* tag is pushed.
+#
+# Release assets (compatible with JavacrafterDevelopment/Launcher):
+#   - CraftBackup-windows-x64.zip   (portable folder + launcher-manifest.json)
+#   - CraftBackup-macos.zip         (Apple Silicon CraftBackup.app + launcher-manifest.json)
+#   - CraftBackup.exe               (standalone Windows binary)
+#   - CraftBackup-macos.dmg         (standalone macOS disk image)
+#
+# Also publishes update.json and update-macos.json on the `updates` branch.
+
+name: Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency: release
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      tag: ${{ steps.v.outputs.tag }}
+      release: ${{ steps.v.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read Cargo.toml and check for an existing release
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ver="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)"
+          tag="v$ver"
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "$tag" ]; then
+            echo "Tag $GITHUB_REF_NAME doesn't match Cargo.toml version $ver" >&2
+            exit 1
+          fi
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "$tag is already released; nothing to do."
+            release=false
+          else
+            echo "Releasing $tag."
+            release=true
+          fi
+          {
+            echo "version=$ver"
+            echo "tag=$tag"
+            echo "release=$release"
+          } >> "$GITHUB_OUTPUT"
+
+  build-windows:
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build Windows (x86_64)
+        run: cargo build --release --locked --target x86_64-pc-windows-msvc
+
+      - name: Package Windows
+        shell: pwsh
+        run: ./tools/package.ps1 -Exe target/x86_64-pc-windows-msvc/release/CraftBackup.exe -Out dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-windows
+          path: |
+            dist/CraftBackup-windows-x64.zip
+            dist/CraftBackup/CraftBackup.exe
+            dist/release-entry.json
+
+  build-macos:
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build macOS (Apple Silicon / arm64)
+        run: cargo build --release --locked --target aarch64-apple-darwin
+
+      - name: Verify Apple Silicon binary and dylibs
+        run: |
+          file target/aarch64-apple-darwin/release/CraftBackup
+          otool -L target/aarch64-apple-darwin/release/CraftBackup
+          if otool -L target/aarch64-apple-darwin/release/CraftBackup | grep -E '/opt/homebrew|/usr/local'; then
+            echo "Unexpected non-system dylib dependency!" >&2
+            exit 1
+          fi
+
+      - name: Package macOS
+        run: |
+          chmod +x ./tools/package-macos.sh
+          ./tools/package-macos.sh target/aarch64-apple-darwin/release/CraftBackup dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-macos
+          path: |
+            dist/CraftBackup-macos.zip
+            dist/CraftBackup-macos.dmg
+            dist/release-entry-macos.json
+
+  publish:
+    needs: [version, build-windows, build-macos]
+    if: needs.version.outputs.release == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-windows
+          path: dist
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-macos
+          path: dist
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = '${{ needs.version.outputs.tag }}'
+          $pre = if ($tag -match '-') { '--prerelease' } else { $null }
+          $assets = @(
+            'dist/CraftBackup-windows-x64.zip',
+            'dist/CraftBackup-macos.zip',
+            'dist/CraftBackup/CraftBackup.exe'
+          )
+          if (Test-Path 'dist/CraftBackup-macos.dmg') {
+            $assets += 'dist/CraftBackup-macos.dmg'
+          }
+          gh release create $tag @assets --target '${{ github.sha }}' `
+            --title "CraftBackup $tag" --generate-notes $pre
+
+      - name: Publish update.json and update-macos.json
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag  = '${{ needs.version.outputs.tag }}'
+          $repo = '${{ github.repository }}'
+          $info = gh release view $tag --json body,isPrerelease | ConvertFrom-Json
+          $published = gh release view $tag --json publishedAt --jq .publishedAt
+
+          git config user.name  'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if (git ls-remote --heads origin updates) {
+            git fetch --depth 1 origin updates
+            git worktree add updates-branch FETCH_HEAD
+          } else {
+            git worktree add --detach updates-branch
+            git -C updates-branch checkout --orphan updates
+            git -C updates-branch rm -rf --quiet .
+          }
+
+          ./tools/publish-update.ps1 -Entry dist/release-entry.json -Repo $repo -Tag $tag `
+            -UpdateJson updates-branch/update.json -Prerelease:$info.isPrerelease `
+            -Notes "$($info.body)" -Published $published
+
+          ./tools/publish-update.ps1 -Entry dist/release-entry-macos.json -Repo $repo -Tag $tag `
+            -UpdateJson updates-branch/update-macos.json -Prerelease:$info.isPrerelease `
+            -Notes "$($info.body)" -Published $published
+
+          git -C updates-branch add update.json update-macos.json
+          git -C updates-branch commit -m "update.json and update-macos.json for $tag"
+          git -C updates-branch push origin HEAD:refs/heads/updates

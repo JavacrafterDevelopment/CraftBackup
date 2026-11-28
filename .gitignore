@@ -1,0 +1,5 @@
+/target
+/dist
+/data
+.DS_Store
+Thumbs.db
